@@ -8,7 +8,7 @@ positives — so every finding is worth investigating.
 
 1. **Attack Surface**: subdomain enum (CT logs + DNS) → port scan → service detection
 2. **Template Scan**: YAML vulnerability templates (XSS, SQLi, CVEs, misconfigs)
-3. **AI Verify**: Jev decision model scores each finding for true-positive probability
+3. **AI Verify**: local open-source **Laya** decision model ranks each finding by true-positive likelihood (triage, not proof)
 4. **Report**: Ranked findings with evidence, severity, and reproduction steps
 
 ## Quick start
@@ -18,11 +18,19 @@ pip install -r requirements.txt
 python -m sentinel.cli scan example.com -o report.json
 ```
 
-With Jev for AI verification:
+With local Laya AI verification (no API key; Python 3.10+, first run
+downloads the ~1.3 GB model once, then fully offline, CUDA if available
+else CPU):
 ```bash
-export JEV_API_KEY=xxx
 python -m sentinel.cli scan example.com --ai-verify
 ```
+
+> **Authorized use only** — in-scope targets only. Laya's checkpoint is
+> uncalibrated, so `ai_probability` is a triage ranking: confirm every
+> finding by hand. If Laya is unavailable, findings stay `unverified`
+> and are kept, never silently dropped. `SENTINEL_LAYA=0` disables it,
+> `LAYA_MODEL_ID` overrides the model. Originally this used the Jev API;
+> replaced Dec 2026 with local Laya.
 
 ## Templates
 

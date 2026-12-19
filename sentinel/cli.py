@@ -46,14 +46,17 @@ async def scan_target(target: str, ai_verify: bool, ports: bool) -> list:
     if ai_verify:
         print("[3/3] AI verifying findings...", file=sys.stderr)
         verifier = AIVerifier()
+        findings = await verifier.verify(findings)
         if verifier.enabled:
-            findings = await verifier.verify(findings)
+            kept = verifier.filter(findings)
             tp = [f for f in findings if f.ai_verdict == "true_positive"]
-            print(f"    {len(tp)}/{len(findings)} verified true positives",
+            print(f"    Local Laya ({verifier.device}): {len(tp)}/{len(findings)} "
+                  f"likely true positives (triage only - confirm by hand)",
                   file=sys.stderr)
-            findings = tp
+            findings = kept
         else:
-            print("    (JEV_API_KEY not set, skipping)", file=sys.stderr)
+            print(f"    (Laya unavailable: {verifier.error}; "
+                  f"findings kept unverified)", file=sys.stderr)
     else:
         print("[3/3] Skipping AI verification", file=sys.stderr)
 
